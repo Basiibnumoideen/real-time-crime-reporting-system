@@ -1,5 +1,8 @@
+import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import express from "express";
-import mongoose from "mongoose";            // new
+
+import mongoose from "mongoose";
+import categoryRoutes from "./routes/categoryRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -10,7 +13,11 @@ app.get("/api/health", (req, res) => {
     res.json({ ok: true });
 });
 
-await mongoose.connect(process.env.MONGO_URI);   // new
-console.log("Database connected");               // new
+app.use("/api/categories", categoryRoutes);
+app.use(notFound);
+app.use(errorHandler);
+
+await mongoose.connect(process.env.MONGO_URI);
+console.log("Database connected");
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
