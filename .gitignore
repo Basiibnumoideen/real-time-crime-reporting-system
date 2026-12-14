@@ -1,0 +1,8 @@
+# Private stage reports, never committed
+reports/
+
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
