@@ -1,10 +1,22 @@
-import { protect } from "../middleware/auth.js";
 import { Router } from "express";
-import { register, login } from "../controllers/authController.js";
+import { login, register, updateProfile } from "../controllers/authController.js";
+import { protect } from "../middleware/auth.js";
+import { authLimiter } from "../middleware/rateLimiter.js";
 
 const router = Router();
 
-router.post("/register", register);
-router.post("/login", login);
-router.get("/me", protect, (req, res) => res.json(req.user));
+router.post("/register", authLimiter, register);
+router.post("/login", authLimiter, login);
+router.get("/me", protect, (req, res) =>
+    res.json({
+        id: req.user.id,
+        _id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        phone: req.user.phone ?? "",
+        role: req.user.role,
+    })
+);
+router.patch("/me", protect, updateProfile);
+
 export default router;
