@@ -167,9 +167,29 @@ Tests run against a separate `safewatch_test` database and never touch your real
 
 ---
 
-## Production Deployment Notes
+## Deployment
 
-- **Frontend (Vercel):** Set root directory to `client`, configure `VITE_API_URL` (`https://<render-app>/api`) and `VITE_SOCKET_URL` (`https://<render-app>`). `client/vercel.json` handles SPA routing.
-- **Backend (Render):** Set root directory to `server`, build command `npm install`, start command `npm start`, and set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (your Vercel URL) and the `CLOUDINARY_*` keys. The server refuses to start if `MONGO_URI` or `JWT_SECRET` is missing.
-- **Photos in production:** free hosts wipe local files on every restart, so set the `CLOUDINARY_*` keys. The local `server/uploads/` fallback is for development only.
-- **Seeding production:** run `npm run seed` once. `--reset` is blocked when `NODE_ENV=production`.
+The live demo runs entirely on free plans:
+
+| Part | Service | Address |
+|---|---|---|
+| Website (React) | Vercel | https://safewatch-chi.vercel.app |
+| API + live updates (Express, Socket.IO) | Render | https://real-time-crime-reporting.onrender.com |
+| Database | MongoDB Atlas | database `safewatch` |
+| Photos | Cloudinary | folder `safewatch/reports` |
+
+**Website (Vercel)**
+- Root directory `client`, framework Vite, build command `npm run build`, output `dist`.
+- Environment variables: `VITE_API_URL` (`https://<render-app>/api`) and `VITE_SOCKET_URL` (`https://<render-app>`).
+- `client/vercel.json` sends every route to `index.html`, so page refreshes work.
+
+**API (Render)**
+- Root directory `server`, build command `npm install`, start command `npm start`, health check path `/api/health`.
+- Environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (the Vercel address, no trailing slash) and the three `CLOUDINARY_*` values.
+- The server refuses to start if `MONGO_URI` or `JWT_SECRET` is missing, and it only accepts browser requests from `CLIENT_URL`.
+
+**Good to know**
+- The free Render server sleeps when idle, so the first request can take up to a minute.
+- Free hosts wipe local files on restart, so production photos use Cloudinary. The local `server/uploads/` fallback is for development only.
+- Seed the database once with `npm run seed`. `--reset` is blocked when `NODE_ENV=production`.
+- Secrets live only in environment settings and the git-ignored `server/.env`. Only `.env.example` files with placeholders are in the repository.
