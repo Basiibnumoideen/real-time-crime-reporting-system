@@ -8,6 +8,10 @@ import sharp from "sharp";
 import request from "supertest";
 
 process.env.NODE_ENV = "test";
+// Tests must always store photos locally, never in a real Cloudinary account.
+for (const key of ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]) {
+    delete process.env[key];
+}
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test_jwt_secret_safewatch";
 
 const { createApp } = await import("../app.js");
