@@ -4,6 +4,13 @@ SafeWatch is a full-stack MERN civic safety and crime reporting platform built a
 
 > **Academic Demonstration Notice:** SafeWatch is an academic demonstration platform and **not** an official emergency reporting service. For immediate emergencies, please contact local emergency services (`100` / `112`).
 
+## Live Demo
+
+- **Website:** https://safewatch-chi.vercel.app
+- **API health check:** https://real-time-crime-reporting.onrender.com/api/health
+- **Try it without an account:** open `/track` and enter the demo ID `SW-7K2P9Q`, or file an anonymous report on `/report`.
+- The API runs on a free host that sleeps when idle, so the first request after a quiet period can take up to a minute.
+
 ---
 
 ## Key Features
