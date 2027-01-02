@@ -75,7 +75,7 @@ Fill in `server/.env`:
 - `MONGO_URI`: MongoDB Atlas connection string
 - `JWT_SECRET`: long random secret string
 - `CLIENT_URL`: `http://localhost:5173`
-- `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` and `SEED_AUTHORITY_EMAIL` / `SEED_AUTHORITY_PASSWORD`
+- `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` and `SEED_AUTHORITY_EMAIL` / `SEED_AUTHORITY_PASSWORD`, and `SEED_CITIZEN_PASSWORD` (all required to run `npm run seed`)
 - `CLOUDINARY_*` (optional; falls back to local `server/uploads/` if omitted)
 
 Seed default categories, accounts, and 50 sample Kochi incidents:
@@ -114,7 +114,7 @@ npm run build
 ## Demo Walkthrough
 
 - **Admin & Authority logins:** Configured via `SEED_ADMIN_EMAIL` / `SEED_AUTHORITY_EMAIL` in `server/.env`.
-- **Sample Citizen login (seeded):** `citizen@safewatch.test` / `Citizen@123` (or register any new citizen on `/register`). Set `SEED_CITIZEN_PASSWORD` in `server/.env` before seeding a public deployment.
+- **Sample Citizen login (seeded):** `citizen@safewatch.test` with the password you set in `SEED_CITIZEN_PASSWORD` in `server/.env` (or register any new citizen on `/register`).
 - **Sample Anonymous Tracking ID (seeded):** `SW-7K2P9Q` on `/track`.
 
 Suggested 5-minute demo: report anonymously on `/report` → open the tracking link in a second tab → approve it as admin → move it to *In Progress* as authority → watch the tracking page update live.

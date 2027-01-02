@@ -117,7 +117,10 @@ for (const [role, name, email, password] of staff) {
     seededUsers[role] = user;
 }
 
-const demoCitizenPassword = process.env.SEED_CITIZEN_PASSWORD || "Citizen@123";
+const demoCitizenPassword = process.env.SEED_CITIZEN_PASSWORD;
+if (!demoCitizenPassword || demoCitizenPassword.length < 8) {
+    throw new Error("Add SEED_CITIZEN_PASSWORD (8+ characters) to .env");
+}
 const citizenHash = await bcrypt.hash(demoCitizenPassword, 10);
 const demoCitizen = await User.findOneAndUpdate(
     { email: "citizen@safewatch.test" },

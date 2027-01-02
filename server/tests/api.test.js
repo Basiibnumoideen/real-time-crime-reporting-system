@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
@@ -12,7 +13,9 @@ process.env.NODE_ENV = "test";
 for (const key of ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]) {
     delete process.env[key];
 }
-process.env.JWT_SECRET = process.env.JWT_SECRET || "test_jwt_secret_safewatch";
+process.env.JWT_SECRET = process.env.JWT_SECRET || randomBytes(16).toString("hex");
+// Fresh throwaway password every run, nothing fixed in the code.
+const TEST_PASSWORD = randomBytes(6).toString("hex") + "Aa1";
 
 const { createApp } = await import("../app.js");
 const { default: User } = await import("../models/User.js");
@@ -66,15 +69,15 @@ describe("SafeWatch API integration tests", () => {
             Notification.init(),
         ]);
 
-        const passHash = await bcrypt.hash("SafeWatch123", 10);
+        const passHash = await bcrypt.hash(TEST_PASSWORD, 10);
         await User.create([
             { name: "Test Admin", email: "admin@test.local", passwordHash: passHash, role: "admin" },
             { name: "Test Officer", email: "officer@test.local", passwordHash: passHash, role: "authority" },
         ]);
 
         const [adminLogin, authLogin] = await Promise.all([
-            request(app).post("/api/auth/login").send({ email: "admin@test.local", password: "SafeWatch123" }),
-            request(app).post("/api/auth/login").send({ email: "officer@test.local", password: "SafeWatch123" }),
+            request(app).post("/api/auth/login").send({ email: "admin@test.local", password: TEST_PASSWORD }),
+            request(app).post("/api/auth/login").send({ email: "officer@test.local", password: TEST_PASSWORD }),
         ]);
 
         adminToken = adminLogin.body.token;
@@ -109,7 +112,7 @@ describe("SafeWatch API integration tests", () => {
         const reg = await request(app).post("/api/auth/register").send({
             name: "Anjali",
             email: "anjali@test.local",
-            password: "Password123",
+            password: TEST_PASSWORD,
             role: "admin",
         });
         assert.equal(reg.status, 201);
@@ -120,7 +123,7 @@ describe("SafeWatch API integration tests", () => {
         const reg2 = await request(app).post("/api/auth/register").send({
             name: "Rahul",
             email: "rahul@test.local",
-            password: "Password123",
+            password: TEST_PASSWORD,
         });
         assert.equal(reg2.status, 201);
         otherCitizenToken = reg2.body.token;
@@ -128,7 +131,7 @@ describe("SafeWatch API integration tests", () => {
         const dup = await request(app).post("/api/auth/register").send({
             name: "Anjali 2",
             email: "anjali@test.local",
-            password: "Password123",
+            password: TEST_PASSWORD,
         });
         assert.equal(dup.status, 409);
 
@@ -380,7 +383,7 @@ describe("SafeWatch API integration tests", () => {
             .send({
                 name: "Officer 2",
                 email: "officer2@test.local",
-                password: "Password123",
+                password: TEST_PASSWORD,
                 role: "authority",
             });
         assert.equal(staffCreate.status, 201);
